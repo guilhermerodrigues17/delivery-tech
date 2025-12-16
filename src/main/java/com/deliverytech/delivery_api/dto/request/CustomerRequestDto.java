@@ -9,7 +9,7 @@ import lombok.Data;
 
 @Data
 @Schema(description = "DTO para criar ou atualizar um cliente")
-public class ConsumerRequestDto {
+public class CustomerRequestDto {
     @Schema(description = "Nome completo", example = "João da Silva")
     @NotBlank(message = "Nome não pode estar em branco")
     @Size(min = 2, max = 100, message = "Nome deve ter entre 2 e 100 caracteres")

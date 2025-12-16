@@ -1,13 +1,13 @@
 package com.deliverytech.delivery_api.controller;
 
-import com.deliverytech.delivery_api.dto.request.ConsumerRequestDto;
-import com.deliverytech.delivery_api.dto.response.ConsumerResponseDto;
+import com.deliverytech.delivery_api.dto.request.CustomerRequestDto;
+import com.deliverytech.delivery_api.dto.response.CustomerResponseDto;
 import com.deliverytech.delivery_api.dto.response.OrderSummaryResponseDto;
 import com.deliverytech.delivery_api.dto.response.errors.ErrorResponse;
 import com.deliverytech.delivery_api.dto.response.wrappers.ApiResponseWrapper;
 import com.deliverytech.delivery_api.dto.response.wrappers.PagedResponseWrapper;
-import com.deliverytech.delivery_api.mapper.ConsumerMapper;
-import com.deliverytech.delivery_api.service.ConsumerService;
+import com.deliverytech.delivery_api.mapper.CustomerMapper;
+import com.deliverytech.delivery_api.service.CustomerService;
 import com.deliverytech.delivery_api.service.OrderService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -30,16 +30,16 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 @RestController
-@RequestMapping("/consumers")
+@RequestMapping("/customers")
 @RequiredArgsConstructor
 @Validated
 @SecurityRequirement(name = "bearerAuth")
 @Tag(name = "Clientes", description = "Endpoints para gerenciamento de clientes")
-public class ConsumerController {
+public class CustomerController {
 
-    private final ConsumerService consumerService;
+    private final CustomerService customerService;
     private final OrderService orderService;
-    private final ConsumerMapper mapper;
+    private final CustomerMapper mapper;
 
     @Operation(summary = "Cria um novo cliente", description = "Cadastra um novo cliente no sistema. O E-mail deve ser único")
     @ApiResponses(value = {
@@ -66,19 +66,19 @@ public class ConsumerController {
     })
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponseWrapper<ConsumerResponseDto>> create(
+    public ResponseEntity<ApiResponseWrapper<CustomerResponseDto>> create(
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
                     required = true,
                     content = @Content(
                             mediaType = "application/json",
-                            schema = @Schema(implementation = ConsumerRequestDto.class)
+                            schema = @Schema(implementation = CustomerRequestDto.class)
                     )
             )
-            @Valid @RequestBody ConsumerRequestDto dto
+            @Valid @RequestBody CustomerRequestDto dto
     ) {
-        ConsumerResponseDto consumerCreated = consumerService.create(dto);
-        var response = ApiResponseWrapper.of(consumerCreated, "Cliente criado com sucesso");
-        var location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(consumerCreated.id()).toUri();
+        CustomerResponseDto customerCreated = customerService.create(dto);
+        var response = ApiResponseWrapper.of(customerCreated, "Cliente criado com sucesso");
+        var location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(customerCreated.id()).toUri();
         return ResponseEntity.created(location).body(response);
     }
 
@@ -98,14 +98,14 @@ public class ConsumerController {
             )
     })
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN') or @consumerServiceImpl.isOwnerByEmail(#id)")
-    public ResponseEntity<ApiResponseWrapper<ConsumerResponseDto>> findById(
+    @PreAuthorize("hasRole('ADMIN') or @customerServiceImpl.isOwnerByEmail(#id)")
+    public ResponseEntity<ApiResponseWrapper<CustomerResponseDto>> findById(
             @Parameter(description = "UUID do cliente a ser buscado", required = true)
             @PathVariable String id
     ) {
 
-        ConsumerResponseDto consumerFound = consumerService.findByIdResponse(id);
-        var response = ApiResponseWrapper.of(consumerFound);
+        CustomerResponseDto customerFound = customerService.findByIdResponse(id);
+        var response = ApiResponseWrapper.of(customerFound);
         return ResponseEntity.ok(response);
     }
 
@@ -118,13 +118,13 @@ public class ConsumerController {
     })
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<PagedResponseWrapper<ConsumerResponseDto>> findAllActive(
+    public ResponseEntity<PagedResponseWrapper<CustomerResponseDto>> findAllActive(
             @ParameterObject Pageable pageable
     ) {
-        Page<ConsumerResponseDto> consumersPage = consumerService.findAllActive(pageable);
-        var consumersResponse = PagedResponseWrapper.of(consumersPage);
+        Page<CustomerResponseDto> customersPage = customerService.findAllActive(pageable);
+        var customersResponse = PagedResponseWrapper.of(customersPage);
 
-        return ResponseEntity.ok(consumersResponse);
+        return ResponseEntity.ok(customersResponse);
     }
 
     @Operation(summary = "Busca um cliente por e-mail", description = "Retorna os dados de um cliente específico baseado no e-mail")
@@ -144,11 +144,11 @@ public class ConsumerController {
     })
     @GetMapping("/email/{email}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponseWrapper<ConsumerResponseDto>> findConsumerByEmail(
+    public ResponseEntity<ApiResponseWrapper<CustomerResponseDto>> findCustomerByEmail(
             @Parameter(description = "E-mail do cliente a ser buscado", required = true)
             @PathVariable @Email(message = "O e-mail deve ser válido") String email) {
-        ConsumerResponseDto consumerFound = consumerService.findByEmail(email);
-        var response = ApiResponseWrapper.of(consumerFound);
+        CustomerResponseDto customerFound = customerService.findByEmail(email);
+        var response = ApiResponseWrapper.of(customerFound);
         return ResponseEntity.ok(response);
     }
 
@@ -168,15 +168,15 @@ public class ConsumerController {
                     )
             )
     })
-    @GetMapping("/{consumerId}/orders")
-    @PreAuthorize("hasRole('ADMIN') or @consumerServiceImpl.isOwnerByEmail(#consumerId)")
-    public ResponseEntity<PagedResponseWrapper<OrderSummaryResponseDto>> findOrdersByConsumerId(
+    @GetMapping("/{customerId}/orders")
+    @PreAuthorize("hasRole('ADMIN') or @customerServiceImpl.isOwnerByEmail(#customerId)")
+    public ResponseEntity<PagedResponseWrapper<OrderSummaryResponseDto>> findOrdersByCustomerId(
             @Parameter(description = "ID do cliente", required = true)
-            @PathVariable String consumerId,
+            @PathVariable String customerId,
 
             @ParameterObject Pageable pageable
     ) {
-        var orders = orderService.findByConsumerId(consumerId, pageable);
+        var orders = orderService.findByCustomerId(customerId, pageable);
         var response = PagedResponseWrapper.of(orders);
         return ResponseEntity.ok(response);
     }
@@ -211,21 +211,21 @@ public class ConsumerController {
             )
     })
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN') or @consumerServiceImpl.isOwnerByEmail(#id)")
-    public ResponseEntity<ApiResponseWrapper<ConsumerResponseDto>> updateConsumer(
+    @PreAuthorize("hasRole('ADMIN') or @customerServiceImpl.isOwnerByEmail(#id)")
+    public ResponseEntity<ApiResponseWrapper<CustomerResponseDto>> updateCustomer(
             @Parameter(description = "ID do cliente a ser atualizado", required = true)
             @PathVariable String id,
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
                     required = true,
                     content = @Content(
                             mediaType = "application/json",
-                            schema = @Schema(implementation = ConsumerRequestDto.class)
+                            schema = @Schema(implementation = CustomerRequestDto.class)
                     )
             )
-            @Valid @RequestBody ConsumerRequestDto dto
+            @Valid @RequestBody CustomerRequestDto dto
     ) {
-        ConsumerResponseDto updatedConsumer = consumerService.updateConsumer(id, dto);
-        var response = ApiResponseWrapper.of(updatedConsumer, "Dados atualizados com sucesso");
+        CustomerResponseDto updatedCustomer = customerService.updateCustomer(id, dto);
+        var response = ApiResponseWrapper.of(updatedCustomer, "Dados atualizados com sucesso");
         return ResponseEntity.ok(response);
 
     }
@@ -244,12 +244,12 @@ public class ConsumerController {
             ),
     })
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN') or @consumerServiceImpl.isOwnerByEmail(#id)")
-    public ResponseEntity<Void> softDeleteConsumer(
+    @PreAuthorize("hasRole('ADMIN') or @customerServiceImpl.isOwnerByEmail(#id)")
+    public ResponseEntity<Void> softDeleteCustomer(
             @Parameter(description = "ID do ciente a ser desativado", required = true)
             @PathVariable String id
     ) {
-        consumerService.softDeleteConsumer(id);
+        customerService.softDeleteCustomer(id);
         return ResponseEntity.noContent().build();
     }
 }

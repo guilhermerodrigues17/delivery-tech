@@ -1,6 +1,6 @@
 package com.deliverytech.delivery_api.repository;
 
-import com.deliverytech.delivery_api.model.Consumer;
+import com.deliverytech.delivery_api.model.Customer;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -9,12 +9,12 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface ConsumerRepository extends JpaRepository<Consumer, UUID> {
-    Optional<Consumer> findByEmail(String email);
+public interface CustomerRepository extends JpaRepository<Customer, UUID> {
+    Optional<Customer> findByEmail(String email);
 
     Boolean existsByEmail(String email);
 
-    Page<Consumer> findByActiveTrue(Pageable pageable);
+    Page<Customer> findByActiveTrue(Pageable pageable);
 
-    List<Consumer> findByNameContainingIgnoreCase(String name);
+    List<Customer> findByNameContainingIgnoreCase(String name);
 }
