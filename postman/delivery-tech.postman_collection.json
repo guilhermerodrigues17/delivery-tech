@@ -9,19 +9,19 @@
 	},
 	"item": [
 		{
-			"name": "Consumer",
+			"name": "Customer",
 			"item": [
 				{
-					"name": "Create consumer",
+					"name": "Create customer",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
 									"const response = pm.response.json();\r",
-									"pm.environment.set(\"consumerId\", response.id);\r",
+									"pm.environment.set(\"customerId\", response.id);\r",
 									"\r",
-									"console.log(\"Consumer ID salvo: \", pm.environment.get(\"consumerId\"));"
+									"console.log(\"Customer ID salvo: \", pm.environment.get(\"customerId\"));"
 								],
 								"type": "text/javascript",
 								"packages": {},
@@ -41,12 +41,12 @@
 								}
 							}
 						},
-						"url": "{{LOCAL_HOST}}/consumers"
+						"url": "{{LOCAL_HOST}}/customers"
 					},
 					"response": []
 				},
 				{
-					"name": "Find consumer by ID",
+					"name": "Find customer by ID",
 					"protocolProfileBehavior": {
 						"disableBodyPruning": true
 					},
@@ -63,12 +63,12 @@
 							}
 						},
 						"url": {
-							"raw": "{{LOCAL_HOST}}/consumers/:id",
+							"raw": "{{LOCAL_HOST}}/customers/:id",
 							"host": [
 								"{{LOCAL_HOST}}"
 							],
 							"path": [
-								"consumers",
+								"customers",
 								":id"
 							],
 							"variable": [
@@ -82,7 +82,7 @@
 					"response": []
 				},
 				{
-					"name": "Find consumer by e-mail",
+					"name": "Find customer by e-mail",
 					"protocolProfileBehavior": {
 						"disableBodyPruning": true
 					},
@@ -99,12 +99,12 @@
 							}
 						},
 						"url": {
-							"raw": "{{LOCAL_HOST}}/consumers?email=guilhermerodriguesm23@gmail.com",
+							"raw": "{{LOCAL_HOST}}/customers?email=guilhermerodriguesm23@gmail.com",
 							"host": [
 								"{{LOCAL_HOST}}"
 							],
 							"path": [
-								"consumers"
+								"customers"
 							],
 							"query": [
 								{
@@ -117,7 +117,7 @@
 					"response": []
 				},
 				{
-					"name": "Find all active consumers",
+					"name": "Find all active customers",
 					"protocolProfileBehavior": {
 						"disableBodyPruning": true
 					},
@@ -133,12 +133,12 @@
 								}
 							}
 						},
-						"url": "{{LOCAL_HOST}}/consumers"
+						"url": "{{LOCAL_HOST}}/customers"
 					},
 					"response": []
 				},
 				{
-					"name": "Update consumer",
+					"name": "Update customer",
 					"request": {
 						"method": "PUT",
 						"header": [],
@@ -152,12 +152,12 @@
 							}
 						},
 						"url": {
-							"raw": "{{LOCAL_HOST}}/consumers/:id",
+							"raw": "{{LOCAL_HOST}}/customers/:id",
 							"host": [
 								"{{LOCAL_HOST}}"
 							],
 							"path": [
-								"consumers",
+								"customers",
 								":id"
 							],
 							"variable": [
@@ -171,17 +171,17 @@
 					"response": []
 				},
 				{
-					"name": "Soft delete consumer",
+					"name": "Soft delete customer",
 					"request": {
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{LOCAL_HOST}}/consumers/:id",
+							"raw": "{{LOCAL_HOST}}/customers/:id",
 							"host": [
 								"{{LOCAL_HOST}}"
 							],
 							"path": [
-								"consumers",
+								"customers",
 								":id"
 							],
 							"variable": [
@@ -678,7 +678,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"consumerId\": \"{{consumerId}}\",\r\n    \"restaurantId\": \"{{restaurantId}}\",\r\n    \"items\": [\r\n        {\r\n            \"productId\": \"{{productId}}\",\r\n            \"quantity\": 2\r\n        }\r\n    ]\r\n}",
+							"raw": "{\r\n    \"customerId\": \"{{customerId}}\",\r\n    \"restaurantId\": \"{{restaurantId}}\",\r\n    \"items\": [\r\n        {\r\n            \"productId\": \"{{productId}}\",\r\n            \"quantity\": 2\r\n        }\r\n    ]\r\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -712,7 +712,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"consumerId\": \"{{consumerId}}\",\r\n    \"restaurantId\": \"{{restaurantId}}\",\r\n    \"items\": [\r\n        {\r\n            \"productId\": \"{{productId}}\",\r\n            \"quantity\": 2\r\n        }\r\n    ]\r\n}",
+							"raw": "{\r\n    \"customerId\": \"{{customerId}}\",\r\n    \"restaurantId\": \"{{restaurantId}}\",\r\n    \"items\": [\r\n        {\r\n            \"productId\": \"{{productId}}\",\r\n            \"quantity\": 2\r\n        }\r\n    ]\r\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -755,12 +755,12 @@
 					"response": []
 				},
 				{
-					"name": "Find order by consumer ID",
+					"name": "Find order by customer ID",
 					"request": {
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{LOCAL_HOST}}/orders?consumerId={{consumerId}}",
+							"raw": "{{LOCAL_HOST}}/orders?customerId={{customerId}}",
 							"host": [
 								"{{LOCAL_HOST}}"
 							],
@@ -769,8 +769,8 @@
 							],
 							"query": [
 								{
-									"key": "consumerId",
-									"value": "{{consumerId}}"
+									"key": "customerId",
+									"value": "{{customerId}}"
 								}
 							]
 						}
@@ -840,16 +840,16 @@
 			"name": "Flux - Create order E2E Copy",
 			"item": [
 				{
-					"name": "Create consumer",
+					"name": "Create customer",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
 									"const response = pm.response.json();\r",
-									"pm.environment.set(\"consumerId\", response.id);\r",
+									"pm.environment.set(\"customerId\", response.id);\r",
 									"\r",
-									"console.log(\"Consumer ID salvo: \", pm.environment.get(\"consumerId\"));"
+									"console.log(\"Customer ID salvo: \", pm.environment.get(\"customerId\"));"
 								],
 								"type": "text/javascript",
 								"packages": {},
@@ -869,7 +869,7 @@
 								}
 							}
 						},
-						"url": "{{LOCAL_HOST}}/consumers"
+						"url": "{{LOCAL_HOST}}/customers"
 					},
 					"response": []
 				},
@@ -1032,7 +1032,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"consumerId\": \"{{consumerId}}\",\r\n    \"restaurantId\": \"{{restaurantId}}\",\r\n    \"items\": [\r\n        {\r\n            \"productId\": \"{{productId}}\",\r\n            \"quantity\": 1\r\n        },\r\n        {\r\n            \"productId\": \"{{productId2}}\",\r\n            \"quantity\": 1\r\n        },\r\n        {\r\n            \"productId\": \"{{productId3}}\",\r\n            \"quantity\": 1\r\n        }\r\n    ]\r\n}",
+							"raw": "{\r\n    \"customerId\": \"{{customerId}}\",\r\n    \"restaurantId\": \"{{restaurantId}}\",\r\n    \"items\": [\r\n        {\r\n            \"productId\": \"{{productId}}\",\r\n            \"quantity\": 1\r\n        },\r\n        {\r\n            \"productId\": \"{{productId2}}\",\r\n            \"quantity\": 1\r\n        },\r\n        {\r\n            \"productId\": \"{{productId3}}\",\r\n            \"quantity\": 1\r\n        }\r\n    ]\r\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1105,7 +1105,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"consumerId\": \"{{consumerId}}\",\r\n    \"restaurantId\": \"{{restaurantId}}\",\r\n    \"items\": [\r\n        {\r\n            \"productId\": \"{{productId}}\",\r\n            \"quantity\": 1\r\n        },\r\n        {\r\n            \"productId\": \"{{productId2}}\",\r\n            \"quantity\": 1\r\n        },\r\n        {\r\n            \"productId\": \"{{productId3}}\",\r\n            \"quantity\": 1\r\n        }\r\n    ]\r\n}",
+							"raw": "{\r\n    \"customerId\": \"{{customerId}}\",\r\n    \"restaurantId\": \"{{restaurantId}}\",\r\n    \"items\": [\r\n        {\r\n            \"productId\": \"{{productId}}\",\r\n            \"quantity\": 1\r\n        },\r\n        {\r\n            \"productId\": \"{{productId2}}\",\r\n            \"quantity\": 1\r\n        },\r\n        {\r\n            \"productId\": \"{{productId3}}\",\r\n            \"quantity\": 1\r\n        }\r\n    ]\r\n}",
 							"options": {
 								"raw": {
 									"language": "json"

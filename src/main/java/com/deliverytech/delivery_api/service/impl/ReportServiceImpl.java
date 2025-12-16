@@ -1,6 +1,6 @@
 package com.deliverytech.delivery_api.service.impl;
 
-import com.deliverytech.delivery_api.dto.response.ActiveConsumerReportDto;
+import com.deliverytech.delivery_api.dto.response.ActiveCustomerReportDto;
 import com.deliverytech.delivery_api.dto.response.OrderByPeriodReportDto;
 import com.deliverytech.delivery_api.dto.response.SalesByRestaurantReportDto;
 import com.deliverytech.delivery_api.dto.response.TopSellingProductReportDto;
@@ -9,7 +9,7 @@ import com.deliverytech.delivery_api.mapper.ReportMapper;
 import com.deliverytech.delivery_api.model.enums.OrderStatus;
 import com.deliverytech.delivery_api.repository.OrderItemRepository;
 import com.deliverytech.delivery_api.repository.OrderRepository;
-import com.deliverytech.delivery_api.repository.projection.ActiveConsumerProjection;
+import com.deliverytech.delivery_api.repository.projection.ActiveCustomerProjection;
 import com.deliverytech.delivery_api.repository.projection.OrderByPeriodProjection;
 import com.deliverytech.delivery_api.repository.projection.SalesByRestaurantProjection;
 import com.deliverytech.delivery_api.repository.projection.TopSellingProductProjection;
@@ -44,9 +44,9 @@ public class ReportServiceImpl implements ReportService {
     }
 
     @Transactional(readOnly = true)
-    public List<ActiveConsumerReportDto> getActiveConsumers() {
-        List<ActiveConsumerProjection> projections = orderRepository.getActiveConsumers();
-        return reportMapper.toActiveConsumerDtoList(projections);
+    public List<ActiveCustomerReportDto> getActiveCustomers() {
+        List<ActiveCustomerProjection> projections = orderRepository.getActiveCustomers();
+        return reportMapper.toActiveCustomerDtoList(projections);
     }
 
     @Transactional(readOnly = true)

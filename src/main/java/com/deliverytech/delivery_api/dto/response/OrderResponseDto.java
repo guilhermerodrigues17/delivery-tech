@@ -11,7 +11,7 @@ import java.util.UUID;
 @Schema(description = "DTO de resposta para um pedido")
 public record OrderResponseDto(
         UUID id,
-        String consumerName,
+        String customerName,
         String restaurantName,
         String deliveryAddress,
         OrderStatus status,

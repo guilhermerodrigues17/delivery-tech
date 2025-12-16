@@ -2,7 +2,7 @@ package com.deliverytech.delivery_api.repository;
 
 import com.deliverytech.delivery_api.model.Order;
 import com.deliverytech.delivery_api.model.enums.OrderStatus;
-import com.deliverytech.delivery_api.repository.projection.ActiveConsumerProjection;
+import com.deliverytech.delivery_api.repository.projection.ActiveCustomerProjection;
 import com.deliverytech.delivery_api.repository.projection.OrderByPeriodProjection;
 import com.deliverytech.delivery_api.repository.projection.SalesByRestaurantProjection;
 import org.springframework.data.domain.Page;
@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.UUID;
 
 public interface OrderRepository extends JpaRepository<Order, UUID>, JpaSpecificationExecutor<Order> {
-    Page<Order> findByConsumerId(UUID consumerId, Pageable pageable);
+    Page<Order> findByCustomerId(UUID customerId, Pageable pageable);
 
     Page<Order> findByRestaurantId(UUID restaurantId, Pageable pageable);
 
@@ -48,9 +48,9 @@ public interface OrderRepository extends JpaRepository<Order, UUID>, JpaSpecific
                                                     @Param("endDate") LocalDateTime endDate,
                                                     @Param("status") OrderStatus status);
 
-    @Query("SELECT o.consumer.name as consumerName, o.consumer.email as consumerEmail, COUNT (o.id) as totalOrders " +
+    @Query("SELECT o.customer.name as customerName, o.customer.email as customerEmail, COUNT (o.id) as totalOrders " +
             "FROM Order o WHERE o.status = 'DELIVERED' " +
-            "GROUP BY o.consumer.id, o.consumer.name, o.consumer.email " +
+            "GROUP BY o.customer.id, o.customer.name, o.customer.email " +
             "ORDER BY totalOrders DESC LIMIT 5")
-    List<ActiveConsumerProjection> getActiveConsumers();
+    List<ActiveCustomerProjection> getActiveCustomers();
 }

@@ -198,7 +198,7 @@ public class OrderController {
     })
     @GetMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN') " +
-            "or (hasRole('CUSTOMER') and @orderServiceImpl.isOwnerConsumer(#id)) " +
+            "or (hasRole('CUSTOMER') and @orderServiceImpl.isOwnerCustomer(#id)) " +
             "or (hasRole('RESTAURANT') and @orderServiceImpl.isOwnerRestaurant(#id))")
     public ResponseEntity<ApiResponseWrapper<OrderResponseDto>> findOrderById(
             @Parameter(description = "ID de busca do pedido", required = true)
@@ -275,7 +275,7 @@ public class OrderController {
             ),
     })
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN') or (hasRole('CUSTOMER') and @orderServiceImpl.isOwnerConsumer(#orderId))")
+    @PreAuthorize("hasRole('ADMIN') or (hasRole('CUSTOMER') and @orderServiceImpl.isOwnerCustomer(#orderId))")
     public ResponseEntity<Void> cancelOrder(
             @Parameter(description = "ID do pedido a ser cancelado", required = true)
             @PathVariable("id") String orderId
