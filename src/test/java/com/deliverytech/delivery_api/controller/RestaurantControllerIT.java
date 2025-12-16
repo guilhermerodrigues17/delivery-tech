@@ -41,7 +41,7 @@ class RestaurantControllerIT extends BaseIntegrationTest {
     private UserRepository userRepository;
 
     @Autowired
-    private ConsumerRepository consumerRepository;
+    private CustomerRepository customerRepository;
 
     @Autowired
     private OrderRepository orderRepository;
@@ -450,21 +450,21 @@ class RestaurantControllerIT extends BaseIntegrationTest {
     @DisplayName("GET /{restaurantId}/orders tests")
     class GetOrdersByRestaurantIdTests {
 
-        private Consumer customerA;
+        private Customer customerA;
         private Order orderA;
 
         @BeforeEach
         void setUp() {
-            customerA = new Consumer();
+            customerA = new Customer();
             customerA.setName("Customer");
             customerA.setEmail("customer@email.com");
             customerA.setAddress("Addr 3");
             customerA.setPhoneNumber("33333");
             customerA.setActive(true);
-            customerA = consumerRepository.saveAndFlush(customerA);
+            customerA = customerRepository.saveAndFlush(customerA);
 
             orderA = new Order();
-            orderA.setConsumer(customerA);
+            orderA.setCustomer(customerA);
             orderA.setRestaurant(restaurantA);
             orderA.setDeliveryAddress(customerA.getAddress());
             orderA.setDeliveryTax(restaurantA.getDeliveryTax());

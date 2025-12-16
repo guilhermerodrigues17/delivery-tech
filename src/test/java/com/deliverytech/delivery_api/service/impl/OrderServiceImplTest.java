@@ -12,7 +12,7 @@ import com.deliverytech.delivery_api.model.*;
 import com.deliverytech.delivery_api.model.enums.OrderStatus;
 import com.deliverytech.delivery_api.repository.OrderRepository;
 import com.deliverytech.delivery_api.security.SecurityService;
-import com.deliverytech.delivery_api.service.ConsumerService;
+import com.deliverytech.delivery_api.service.CustomerService;
 import com.deliverytech.delivery_api.service.ProductService;
 import com.deliverytech.delivery_api.service.RestaurantService;
 import com.deliverytech.delivery_api.validation.OrderValidator;
@@ -49,7 +49,7 @@ class OrderServiceImplTest {
     private OrderRepository orderRepository;
 
     @Mock
-    private ConsumerService consumerService;
+    private CustomerService customerService;
 
     @Mock
     private RestaurantService restaurantService;
@@ -81,16 +81,16 @@ class OrderServiceImplTest {
         @Test
         @DisplayName("Should create an order when data is valid")
         void should_CreateOrder_When_DataIsValid() {
-            var consumerId = UUID.randomUUID();
+            var customerId = UUID.randomUUID();
             var restaurantId = UUID.randomUUID();
             var productId = UUID.randomUUID();
 
             OrderItemRequestDto itemDto = new OrderItemRequestDto(productId, 2);
-            OrderRequestDto orderRequest = new OrderRequestDto(consumerId, restaurantId, List.of(itemDto));
+            OrderRequestDto orderRequest = new OrderRequestDto(customerId, restaurantId, List.of(itemDto));
 
-            Consumer consumerMock = new Consumer();
-            consumerMock.setId(consumerId);
-            consumerMock.setAddress("Rua A, 100");
+            Customer customerMock = new Customer();
+            customerMock.setId(customerId);
+            customerMock.setAddress("Rua A, 100");
 
             Restaurant restaurantMock = new Restaurant();
             restaurantMock.setId(restaurantId);
@@ -107,7 +107,7 @@ class OrderServiceImplTest {
             OrderResponseDto expectedResponse = new OrderResponseDto(savedOrder.getId(), null, null,
                     null, null, null, null, null, null, null, null);
 
-            when(consumerService.findById(consumerId)).thenReturn(consumerMock);
+            when(customerService.findById(customerId)).thenReturn(customerMock);
             when(restaurantService.findById(restaurantId)).thenReturn(restaurantMock);
             when(productService.findProductEntityById(productId.toString())).thenReturn(productMock);
             when(orderRepository.save(any(Order.class))).thenReturn(savedOrder);
@@ -122,9 +122,9 @@ class OrderServiceImplTest {
             verify(orderRepository).save(orderArgumentCaptor.capture());
             Order capturedOrder = orderArgumentCaptor.getValue();
 
-            assertEquals(consumerMock, capturedOrder.getConsumer());
+            assertEquals(customerMock, capturedOrder.getCustomer());
             assertEquals(restaurantMock, capturedOrder.getRestaurant());
-            assertEquals(consumerMock.getAddress(), capturedOrder.getDeliveryAddress());
+            assertEquals(customerMock.getAddress(), capturedOrder.getDeliveryAddress());
             assertEquals(OrderStatus.PENDING, capturedOrder.getStatus());
 
             assertEquals(restaurantMock.getDeliveryTax(), capturedOrder.getDeliveryTax());
@@ -141,13 +141,13 @@ class OrderServiceImplTest {
         }
 
         @Test
-        @DisplayName("Should throw ResourceNotFoundException when consumer not exists")
-        void should_ThrowResourceNotFound_When_ConsumerNotExists() {
-            var consumerId = UUID.randomUUID();
+        @DisplayName("Should throw ResourceNotFoundException when customer not exists")
+        void should_ThrowResourceNotFound_When_CustomerNotExists() {
+            var customerId = UUID.randomUUID();
             var restaurantId = UUID.randomUUID();
-            OrderRequestDto orderRequest = new OrderRequestDto(consumerId, restaurantId, List.of());
+            OrderRequestDto orderRequest = new OrderRequestDto(customerId, restaurantId, List.of());
 
-            when(consumerService.findById(consumerId)).thenThrow(new ResourceNotFoundException("Cliente não encontrado"));
+            when(customerService.findById(customerId)).thenThrow(new ResourceNotFoundException("Cliente não encontrado"));
 
             var exception = assertThrows(ResourceNotFoundException.class, () -> {
                 orderService.createOrder(orderRequest);
@@ -162,14 +162,14 @@ class OrderServiceImplTest {
         @Test
         @DisplayName("Should throw ResourceNotFoundException when restaurant not exists")
         void should_ThrowResourceNotFoundException_When_RestaurantNotExists() {
-            var consumerId = UUID.randomUUID();
+            var customerId = UUID.randomUUID();
             var restaurantId = UUID.randomUUID();
-            OrderRequestDto orderRequest = new OrderRequestDto(consumerId, restaurantId, List.of());
+            OrderRequestDto orderRequest = new OrderRequestDto(customerId, restaurantId, List.of());
 
-            Consumer consumer = new Consumer();
-            consumer.setId(consumerId);
+            Customer customer = new Customer();
+            customer.setId(customerId);
 
-            when(consumerService.findById(consumerId)).thenReturn(consumer);
+            when(customerService.findById(customerId)).thenReturn(customer);
 
             when(restaurantService.findById(restaurantId))
                     .thenThrow(new ResourceNotFoundException("Restaurante não encontrado"));
@@ -180,7 +180,7 @@ class OrderServiceImplTest {
 
             assertEquals("Restaurante não encontrado", exception.getMessage());
 
-            verify(consumerService).findById(consumerId);
+            verify(customerService).findById(customerId);
             verify(productService, never()).findProductEntityById(anyString());
             verify(orderRepository, never()).save(any(Order.class));
         }
@@ -188,20 +188,20 @@ class OrderServiceImplTest {
         @Test
         @DisplayName("Should throw ResourceNotFoundException when product not exists")
         void should_ThrowResourceNotFoundException_When_ProductNotExists() {
-            var consumerId = UUID.randomUUID();
+            var customerId = UUID.randomUUID();
             var restaurantId = UUID.randomUUID();
             var productId = UUID.randomUUID();
 
             OrderItemRequestDto itemDto = new OrderItemRequestDto(productId, 2);
-            OrderRequestDto orderRequest = new OrderRequestDto(consumerId, restaurantId, List.of(itemDto));
+            OrderRequestDto orderRequest = new OrderRequestDto(customerId, restaurantId, List.of(itemDto));
 
-            Consumer consumer = new Consumer();
-            consumer.setId(consumerId);
+            Customer customer = new Customer();
+            customer.setId(customerId);
 
             Restaurant restaurant = new Restaurant();
             restaurant.setId(restaurantId);
 
-            when(consumerService.findById(consumerId)).thenReturn(consumer);
+            when(customerService.findById(customerId)).thenReturn(customer);
             when(restaurantService.findById(restaurantId)).thenReturn(restaurant);
             when(productService.findProductEntityById(productId.toString()))
                     .thenThrow(new ResourceNotFoundException("Produto não encontrado"));
@@ -212,7 +212,7 @@ class OrderServiceImplTest {
 
             assertEquals("Produto não encontrado", exception.getMessage());
 
-            verify(consumerService).findById(consumerId);
+            verify(customerService).findById(customerId);
             verify(restaurantService).findById(restaurantId);
             verify(productService).findProductEntityById(productId.toString());
             verify(orderRepository, never()).save(any(Order.class));
@@ -221,15 +221,15 @@ class OrderServiceImplTest {
         @Test
         @DisplayName("Should throw BusinessException when product not belong to restaurant")
         void should_ThrowBusinessException_When_ProductNotBelongToRestaurant() {
-            var consumerId = UUID.randomUUID();
+            var customerId = UUID.randomUUID();
             var restaurantId = UUID.randomUUID();
             var productId = UUID.randomUUID();
 
             OrderItemRequestDto itemDto = new OrderItemRequestDto(productId, 2);
-            OrderRequestDto orderRequest = new OrderRequestDto(consumerId, restaurantId, List.of(itemDto));
+            OrderRequestDto orderRequest = new OrderRequestDto(customerId, restaurantId, List.of(itemDto));
 
-            Consumer consumer = new Consumer();
-            consumer.setId(consumerId);
+            Customer customer = new Customer();
+            customer.setId(customerId);
 
             Restaurant restaurant1 = new Restaurant();
             restaurant1.setId(restaurantId);
@@ -244,7 +244,7 @@ class OrderServiceImplTest {
             product.setRestaurant(restaurant2);
             product.setPrice(new BigDecimal("10.00"));
 
-            when(consumerService.findById(consumerId)).thenReturn(consumer);
+            when(customerService.findById(customerId)).thenReturn(customer);
             when(restaurantService.findById(restaurantId)).thenReturn(restaurant1);
             when(productService.findProductEntityById(productId.toString())).thenReturn(product);
 
@@ -624,7 +624,7 @@ class OrderServiceImplTest {
             mockOrder = new Order();
             mockOrder.setId(orderId);
             mockOrder.setRestaurant(new Restaurant());
-            mockOrder.setConsumer(new Consumer());
+            mockOrder.setCustomer(new Customer());
         }
 
         @Test

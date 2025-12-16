@@ -40,7 +40,7 @@ class OrderControllerIT extends BaseIntegrationTest {
     private UserRepository userRepository;
 
     @Autowired
-    private ConsumerRepository consumerRepository;
+    private CustomerRepository customerRepository;
 
     @Autowired
     private RestaurantRepository restaurantRepository;
@@ -58,10 +58,10 @@ class OrderControllerIT extends BaseIntegrationTest {
     private SecurityService securityService;
 
     private User userCustomerA;
-    private Consumer customerA;
+    private Customer customerA;
 
     private User userCustomerB;
-    private Consumer customerB;
+    private Customer customerB;
 
     private Restaurant restaurantA;
     private Restaurant restaurantB;
@@ -78,13 +78,13 @@ class OrderControllerIT extends BaseIntegrationTest {
         userCustomerA.setActive(true);
         userRepository.saveAndFlush(userCustomerA);
 
-        customerA = new Consumer();
-        customerA.setName("Test ConsumerA");
+        customerA = new Customer();
+        customerA.setName("Test CustomerA");
         customerA.setEmail("customerA@email.com");
         customerA.setAddress("Street A");
         customerA.setPhoneNumber("111111111");
         customerA.setActive(true);
-        customerA = consumerRepository.saveAndFlush(customerA);
+        customerA = customerRepository.saveAndFlush(customerA);
 
         userCustomerB = new User();
         userCustomerB.setName("Test CustomerB");
@@ -94,13 +94,13 @@ class OrderControllerIT extends BaseIntegrationTest {
         userCustomerB.setActive(true);
         userRepository.saveAndFlush(userCustomerB);
 
-        customerB = new Consumer();
-        customerB.setName("Test ConsumerB");
+        customerB = new Customer();
+        customerB.setName("Test CustomerB");
         customerB.setEmail("customerB@email.com");
         customerB.setAddress("Street B");
         customerB.setPhoneNumber("111111111");
         customerB.setActive(true);
-        customerB = consumerRepository.saveAndFlush(customerB);
+        customerB = customerRepository.saveAndFlush(customerB);
 
         restaurantA = new Restaurant();
         restaurantA.setName("Restaurant A");
@@ -121,7 +121,7 @@ class OrderControllerIT extends BaseIntegrationTest {
         restaurantB = restaurantRepository.saveAndFlush(restaurantB);
 
         orderA = new Order();
-        orderA.setConsumer(customerA);
+        orderA.setCustomer(customerA);
         orderA.setRestaurant(restaurantA);
         orderA.setDeliveryAddress(customerA.getAddress());
         orderA.setDeliveryTax(restaurantA.getDeliveryTax());
@@ -210,7 +210,7 @@ class OrderControllerIT extends BaseIntegrationTest {
         @DisplayName("Should return 400 - Bad Request when data is invalid")
         @WithMockUser(roles = "CUSTOMER")
         void should_ReturnBadRequest_When_DataIsInvalid() throws Exception {
-            orderRequest.setConsumerId(null);
+            orderRequest.setCustomerId(null);
             String jsonBody = objectMapper.writeValueAsString(orderRequest);
 
             mockMvc.perform(
@@ -292,7 +292,7 @@ class OrderControllerIT extends BaseIntegrationTest {
 
                     .andExpect(jsonPath("$.data.id", notNullValue()))
                     .andExpect(jsonPath("$.data.restaurantName", is(restaurantA.getName())))
-                    .andExpect(jsonPath("$.data.consumerName", is(customerA.getName())))
+                    .andExpect(jsonPath("$.data.customerName", is(customerA.getName())))
                     .andExpect(jsonPath("$.data.status", is(OrderStatus.PENDING.name())))
                     .andExpect(jsonPath("$.data.items", hasSize(1)));
         }
@@ -375,7 +375,7 @@ class OrderControllerIT extends BaseIntegrationTest {
 
                     .andExpect(jsonPath("$.success", is(true)))
                     .andExpect(jsonPath("$.data.id", is(orderA.getId().toString())))
-                    .andExpect(jsonPath("$.data.consumerName", is(customerA.getName())));
+                    .andExpect(jsonPath("$.data.customerName", is(customerA.getName())));
         }
 
         @Test
@@ -562,7 +562,7 @@ class OrderControllerIT extends BaseIntegrationTest {
             orderB.setDeliveryTax(BigDecimal.TEN);
             orderB.setTotal(BigDecimal.TEN);
             orderB.setStatus(OrderStatus.PENDING);
-            orderB.setConsumer(customerA);
+            orderB.setCustomer(customerA);
             orderB.setRestaurant(restaurantA);
 
             orderC = new Order();
@@ -571,7 +571,7 @@ class OrderControllerIT extends BaseIntegrationTest {
             orderC.setDeliveryTax(BigDecimal.TEN);
             orderC.setTotal(BigDecimal.TEN);
             orderC.setStatus(OrderStatus.DELIVERED);
-            orderC.setConsumer(customerA);
+            orderC.setCustomer(customerA);
             orderC.setRestaurant(restaurantA);
 
             orderRepository.saveAllAndFlush(List.of(orderB, orderC));
@@ -899,7 +899,7 @@ class OrderControllerIT extends BaseIntegrationTest {
             orderDelivered.setDeliveryTax(BigDecimal.TEN);
             orderDelivered.setTotal(BigDecimal.TEN);
             orderDelivered.setStatus(OrderStatus.DELIVERED);
-            orderDelivered.setConsumer(customerA);
+            orderDelivered.setCustomer(customerA);
             orderDelivered.setRestaurant(restaurantA);
 
             orderRepository.saveAndFlush(orderDelivered);

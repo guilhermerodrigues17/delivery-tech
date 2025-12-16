@@ -35,7 +35,7 @@ public class BaseIntegrationTest {
     private UserRepository userRepository;
 
     @Autowired
-    private ConsumerRepository consumerRepository;
+    private CustomerRepository customerRepository;
 
     @Autowired
     private RestaurantRepository restaurantRepository;
@@ -46,7 +46,7 @@ public class BaseIntegrationTest {
         orderRepository.deleteAllInBatch();
         productRepository.deleteAllInBatch();
         userRepository.deleteAllInBatch();
-        consumerRepository.deleteAllInBatch();
+        customerRepository.deleteAllInBatch();
         restaurantRepository.deleteAllInBatch();
     }
 }
