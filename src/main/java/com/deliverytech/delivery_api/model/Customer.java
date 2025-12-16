@@ -10,12 +10,12 @@ import java.util.List;
 import java.util.UUID;
 
 @Entity
-@Table(name = "tb_consumers")
+@Table(name = "tb_customers")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class Consumer {
+public class Customer {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
@@ -34,6 +34,6 @@ public class Consumer {
 
     private Boolean active;
 
-    @OneToMany(mappedBy = "consumer")
+    @OneToMany(mappedBy = "customer")
     private List<Order> orders;
 }

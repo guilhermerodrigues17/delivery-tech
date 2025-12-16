@@ -15,7 +15,7 @@ public interface OrderService {
     OrderResponseDto createOrder(OrderRequestDto dto);
     Order findById(String id);
     OrderResponseDto getOrderResponseById(String id);
-    Page<OrderSummaryResponseDto> findByConsumerId(String consumerId, Pageable pageable);
+    Page<OrderSummaryResponseDto> findByCustomerId(String customerId, Pageable pageable);
     Page<OrderSummaryResponseDto> findByRestaurantId(String restaurantId, Pageable pageable);
     Page<OrderSummaryResponseDto> searchOrders(OrderStatus status, LocalDate startDate, LocalDate endDate, Pageable pageable);
     OrderResponseDto updateOrderStatus(String id, OrderStatus newStatus);

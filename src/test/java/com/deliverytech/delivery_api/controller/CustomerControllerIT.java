@@ -1,15 +1,15 @@
 package com.deliverytech.delivery_api.controller;
 
 import com.deliverytech.delivery_api.BaseIntegrationTest;
-import com.deliverytech.delivery_api.dto.request.ConsumerRequestDto;
-import com.deliverytech.delivery_api.model.Consumer;
+import com.deliverytech.delivery_api.dto.request.CustomerRequestDto;
+import com.deliverytech.delivery_api.model.Customer;
 import com.deliverytech.delivery_api.model.Order;
 import com.deliverytech.delivery_api.model.Restaurant;
 import com.deliverytech.delivery_api.model.User;
 import com.deliverytech.delivery_api.model.enums.ErrorCode;
 import com.deliverytech.delivery_api.model.enums.OrderStatus;
 import com.deliverytech.delivery_api.model.enums.Role;
-import com.deliverytech.delivery_api.repository.ConsumerRepository;
+import com.deliverytech.delivery_api.repository.CustomerRepository;
 import com.deliverytech.delivery_api.repository.OrderRepository;
 import com.deliverytech.delivery_api.repository.RestaurantRepository;
 import com.deliverytech.delivery_api.repository.UserRepository;
@@ -36,13 +36,13 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-class ConsumerControllerIT extends BaseIntegrationTest {
+class CustomerControllerIT extends BaseIntegrationTest {
 
     @Autowired
     private UserRepository userRepository;
 
     @Autowired
-    private ConsumerRepository consumerRepository;
+    private CustomerRepository customerRepository;
 
     @Autowired
     private OrderRepository orderRepository;
@@ -57,27 +57,27 @@ class ConsumerControllerIT extends BaseIntegrationTest {
     private SecurityService securityService;
 
     private User userA;
-    private Consumer consumerA;
+    private Customer customerA;
     private User userB;
-    private Consumer consumerB;
+    private Customer customerB;
 
     @BeforeEach
     void createCommonData() {
-        consumerA = new Consumer();
-        consumerA.setName("Consumer A");
-        consumerA.setEmail("userA@email.com");
-        consumerA.setAddress("Rua A");
-        consumerA.setPhoneNumber("111111111");
-        consumerA.setActive(true);
-        consumerA = consumerRepository.saveAndFlush(consumerA);
+        customerA = new Customer();
+        customerA.setName("Customer A");
+        customerA.setEmail("userA@email.com");
+        customerA.setAddress("Rua A");
+        customerA.setPhoneNumber("111111111");
+        customerA.setActive(true);
+        customerA = customerRepository.saveAndFlush(customerA);
 
-        consumerB = new Consumer();
-        consumerB.setName("Consumer B");
-        consumerB.setEmail("userB@email.com");
-        consumerB.setAddress("Rua B");
-        consumerB.setPhoneNumber("222222222");
-        consumerB.setActive(true);
-        consumerB = consumerRepository.saveAndFlush(consumerB);
+        customerB = new Customer();
+        customerB.setName("Customer B");
+        customerB.setEmail("userB@email.com");
+        customerB.setAddress("Rua B");
+        customerB.setPhoneNumber("222222222");
+        customerB.setActive(true);
+        customerB = customerRepository.saveAndFlush(customerB);
 
         userA = new User();
         userA.setName("User A");
@@ -96,14 +96,14 @@ class ConsumerControllerIT extends BaseIntegrationTest {
     }
 
     @Nested
-    @DisplayName("GET /consumers/{id} tests")
-    class GetConsumerByIdTests {
+    @DisplayName("GET /customers/{id} tests")
+    class GetCustomerByIdTests {
 
         @Test
-        @DisplayName("Should return 403 - Forbidden when getting another consumer data")
+        @DisplayName("Should return 403 - Forbidden when getting another customer data")
         @WithMockUser(username = "userB@email.com", roles = "CUSTOMER")
-        void should_ReturnForbidden_When_GettingAnotherConsumerData() throws Exception {
-            mockMvc.perform(get("/consumers/{id}", consumerA.getId()))
+        void should_ReturnForbidden_When_GettingAnotherCustomerData() throws Exception {
+            mockMvc.perform(get("/customers/{id}", customerA.getId()))
                     .andExpect(status().isForbidden())
 
                     .andExpect(jsonPath("$.success", is(false)))
@@ -115,10 +115,10 @@ class ConsumerControllerIT extends BaseIntegrationTest {
         }
 
         @Test
-        @DisplayName("Should return 404 - Not Found when consumer ID not exists")
+        @DisplayName("Should return 404 - Not Found when customer ID not exists")
         @WithMockUser(roles = "ADMIN")
-        void should_ReturnResourceNotFound_When_ConsumerIdNotExists() throws Exception {
-            mockMvc.perform(get("/consumers/{id}", UUID.randomUUID().toString()))
+        void should_ReturnResourceNotFound_When_CustomerIdNotExists() throws Exception {
+            mockMvc.perform(get("/customers/{id}", UUID.randomUUID().toString()))
                     .andExpect(status().isNotFound())
 
                     .andExpect(jsonPath("$.success", is(false)))
@@ -135,37 +135,37 @@ class ConsumerControllerIT extends BaseIntegrationTest {
         void should_ReturnOK_When_GettingOwnData() throws Exception {
             when(securityService.getCurrentUser()).thenReturn(Optional.of(userA));
 
-            mockMvc.perform(get("/consumers/{id}", consumerA.getId()))
+            mockMvc.perform(get("/customers/{id}", customerA.getId()))
                     .andExpect(status().isOk())
 
                     .andExpect(jsonPath("$.success", is(true)))
-                    .andExpect(jsonPath("$.data.id", is(consumerA.getId().toString())))
+                    .andExpect(jsonPath("$.data.id", is(customerA.getId().toString())))
                     .andExpect(jsonPath("$.data.email", is("userA@email.com")));
         }
 
         @Test
-        @DisplayName("Should return 200 - OK when admin gets any consumer data")
+        @DisplayName("Should return 200 - OK when admin gets any customer data")
         @WithMockUser(roles = "ADMIN")
-        void should_ReturnOK_When_AdminGetsAnyConsumerData() throws Exception {
-            mockMvc.perform(get("/consumers/{id}", consumerA.getId()))
+        void should_ReturnOK_When_AdminGetsAnyCustomerData() throws Exception {
+            mockMvc.perform(get("/customers/{id}", customerA.getId()))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.data.id", is(consumerA.getId().toString())));
+                    .andExpect(jsonPath("$.data.id", is(customerA.getId().toString())));
 
-            mockMvc.perform(get("/consumers/{id}", consumerB.getId()))
+            mockMvc.perform(get("/customers/{id}", customerB.getId()))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.data.id", is(consumerB.getId().toString())));
+                    .andExpect(jsonPath("$.data.id", is(customerB.getId().toString())));
         }
     }
 
     @Nested
-    @DisplayName("GET /consumers tests")
+    @DisplayName("GET /customers tests")
     class FindAllTests {
 
         @Test
-        @DisplayName("Should return all active consumers when user is admin")
+        @DisplayName("Should return all active customers when user is admin")
         @WithMockUser(roles = "ADMIN")
-        void should_ReturnAllActiveConsumers_When_UserIsAdmin() throws Exception {
-            mockMvc.perform(get("/consumers"))
+        void should_ReturnAllActiveCustomers_When_UserIsAdmin() throws Exception {
+            mockMvc.perform(get("/customers"))
                     .andExpect(status().isOk())
 
                     .andExpect(jsonPath("$.content", notNullValue()));
@@ -174,7 +174,7 @@ class ConsumerControllerIT extends BaseIntegrationTest {
         @Test
         @DisplayName("Should return 401 - Unauthorized when user is not authenticated")
         void should_ReturnUnauthorized_When_UserIsNotAuthenticated() throws Exception {
-            mockMvc.perform(get("/consumers"))
+            mockMvc.perform(get("/customers"))
                     .andExpect(status().isUnauthorized())
 
                     .andExpect(jsonPath("$.success", is(false)))
@@ -189,7 +189,7 @@ class ConsumerControllerIT extends BaseIntegrationTest {
         @DisplayName("Should return 403 - Forbidden when user is not admin")
         @WithMockUser(roles = "CUSTOMER")
         void should_ReturnForbidden_When_UserIsNotAdmin() throws Exception {
-            mockMvc.perform(get("/consumers"))
+            mockMvc.perform(get("/customers"))
                     .andExpect(status().isForbidden())
 
                     .andExpect(jsonPath("$.success", is(false)))
@@ -202,11 +202,11 @@ class ConsumerControllerIT extends BaseIntegrationTest {
     }
 
     @Nested
-    @DisplayName("GET /consumers/{consumerId}/orders tests")
-    class FindOrdersByConsumerIdTests {
+    @DisplayName("GET /customers/{customerId}/orders tests")
+    class FindOrdersByCustomerIdTests {
 
         private Restaurant restaurant;
-        private Order orderForConsumerA;
+        private Order orderForCustomerA;
 
         @BeforeEach
         void setUp() {
@@ -219,22 +219,22 @@ class ConsumerControllerIT extends BaseIntegrationTest {
             restaurant.setActive(true);
             restaurant = restaurantRepository.saveAndFlush(restaurant);
 
-            orderForConsumerA = new Order();
-            orderForConsumerA.setConsumer(consumerA);
-            orderForConsumerA.setRestaurant(restaurant);
-            orderForConsumerA.setDeliveryAddress(consumerA.getAddress());
-            orderForConsumerA.setDeliveryTax(restaurant.getDeliveryTax());
-            orderForConsumerA.setStatus(OrderStatus.DELIVERED);
-            orderForConsumerA.setSubtotal(new BigDecimal("50.00"));
-            orderForConsumerA.setTotal(new BigDecimal("60.00"));
-            orderForConsumerA = orderRepository.saveAndFlush(orderForConsumerA);
+            orderForCustomerA = new Order();
+            orderForCustomerA.setCustomer(customerA);
+            orderForCustomerA.setRestaurant(restaurant);
+            orderForCustomerA.setDeliveryAddress(customerA.getAddress());
+            orderForCustomerA.setDeliveryTax(restaurant.getDeliveryTax());
+            orderForCustomerA.setStatus(OrderStatus.DELIVERED);
+            orderForCustomerA.setSubtotal(new BigDecimal("50.00"));
+            orderForCustomerA.setTotal(new BigDecimal("60.00"));
+            orderForCustomerA = orderRepository.saveAndFlush(orderForCustomerA);
         }
 
         @Test
         @DisplayName("Should return 401 - Unauthorized when not authenticated")
         void should_ReturnUnauthorized_When_NotAuthenticated() throws Exception {
 
-            mockMvc.perform(get("/consumers/{id}/orders", consumerA.getId()))
+            mockMvc.perform(get("/customers/{id}/orders", customerA.getId()))
                     .andExpect(status().isUnauthorized())
 
                     .andExpect(jsonPath("$.success", is(false)))
@@ -245,12 +245,12 @@ class ConsumerControllerIT extends BaseIntegrationTest {
         }
 
         @Test
-        @DisplayName("Should return 403 - Forbidden when CUSTOMER gets another consumer's orders")
+        @DisplayName("Should return 403 - Forbidden when CUSTOMER gets another customer's orders")
         @WithMockUser(roles = "CUSTOMER")
-        void should_ReturnForbidden_When_GettingAnotherConsumersOrders() throws Exception {
+        void should_ReturnForbidden_When_GettingAnotherCustomersOrders() throws Exception {
             when(securityService.getCurrentUser()).thenReturn(Optional.of(userB));
 
-            mockMvc.perform(get("/consumers/{id}/orders", consumerA.getId()))
+            mockMvc.perform(get("/customers/{id}/orders", customerA.getId()))
                     .andExpect(status().isForbidden())
 
                     .andExpect(jsonPath("$.success", is(false)))
@@ -261,11 +261,11 @@ class ConsumerControllerIT extends BaseIntegrationTest {
         }
 
         @Test
-        @DisplayName("Should return 404 - Not Found when ADMIN requests orders for non-existent consumer")
+        @DisplayName("Should return 404 - Not Found when ADMIN requests orders for non-existent customer")
         @WithMockUser(roles = "ADMIN")
-        void should_ReturnResourceNotFound_When_AdminRequestsNonExistentConsumer() throws Exception {
+        void should_ReturnResourceNotFound_When_AdminRequestsNonExistentCustomer() throws Exception {
 
-            mockMvc.perform(get("/consumers/{id}/orders", UUID.randomUUID().toString()))
+            mockMvc.perform(get("/customers/{id}/orders", UUID.randomUUID().toString()))
                     .andExpect(status().isNotFound())
 
                     .andExpect(jsonPath("$.success", is(false)))
@@ -281,7 +281,7 @@ class ConsumerControllerIT extends BaseIntegrationTest {
         void should_ReturnOk_When_CustomerGetsOwnOrders() throws Exception {
             when(securityService.getCurrentUser()).thenReturn(Optional.of(userA));
 
-            mockMvc.perform(get("/consumers/{id}/orders", consumerA.getId())
+            mockMvc.perform(get("/customers/{id}/orders", customerA.getId())
                             .param("page", "0")
                             .param("size", "10")
                     )
@@ -291,35 +291,35 @@ class ConsumerControllerIT extends BaseIntegrationTest {
                     .andExpect(jsonPath("$.page.totalElements", is(1)))
                     .andExpect(jsonPath("$.page.totalPages", is(1)))
 
-                    .andExpect(jsonPath("$.content[0].id", is(orderForConsumerA.getId().toString())))
+                    .andExpect(jsonPath("$.content[0].id", is(orderForCustomerA.getId().toString())))
                     .andExpect(jsonPath("$.content[0].restaurantName", is(restaurant.getName())))
                     .andExpect(jsonPath("$.content[0].status", is(OrderStatus.DELIVERED.name())));
         }
 
         @Test
-        @DisplayName("Should return 200 - OK (and Paged Response) when ADMIN gets any consumer's orders")
+        @DisplayName("Should return 200 - OK (and Paged Response) when ADMIN gets any customer's orders")
         @WithMockUser(roles = "ADMIN")
-        void should_ReturnOk_When_AdminGetsAnyConsumersOrders() throws Exception {
-            mockMvc.perform(get("/consumers/{id}/orders", consumerA.getId()))
+        void should_ReturnOk_When_AdminGetsAnyCustomersOrders() throws Exception {
+            mockMvc.perform(get("/customers/{id}/orders", customerA.getId()))
                     .andExpect(status().isOk())
 
-                    .andExpect(jsonPath("$.content[0].id", is(orderForConsumerA.getId().toString())))
+                    .andExpect(jsonPath("$.content[0].id", is(orderForCustomerA.getId().toString())))
                     .andExpect(jsonPath("$.content[0].restaurantName", is(restaurant.getName())))
                     .andExpect(jsonPath("$.content[0].status", is(OrderStatus.DELIVERED.name())));
         }
     }
 
     @Nested
-    @DisplayName("POST /consumers tests")
-    class CreateConsumerTests {
+    @DisplayName("POST /customers tests")
+    class CreateCustomerTests {
 
-        private ConsumerRequestDto validDto;
+        private CustomerRequestDto validDto;
 
         @BeforeEach
         void setUp() {
-            validDto = new ConsumerRequestDto();
-            validDto.setName("Consumer");
-            validDto.setEmail("consumer@email.com");
+            validDto = new CustomerRequestDto();
+            validDto.setName("Customer");
+            validDto.setEmail("customer@email.com");
             validDto.setAddress("Rua B, 200");
             validDto.setPhoneNumber("11987654321");
         }
@@ -330,7 +330,7 @@ class ConsumerControllerIT extends BaseIntegrationTest {
             String jsonBody = objectMapper.writeValueAsString(validDto);
 
             mockMvc.perform(
-                            post("/consumers")
+                            post("/customers")
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(jsonBody)
                     )
@@ -352,7 +352,7 @@ class ConsumerControllerIT extends BaseIntegrationTest {
             String jsonBody = objectMapper.writeValueAsString(validDto);
 
             mockMvc.perform(
-                            post("/consumers")
+                            post("/customers")
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(jsonBody)
                     )
@@ -374,7 +374,7 @@ class ConsumerControllerIT extends BaseIntegrationTest {
             String jsonBody = objectMapper.writeValueAsString(validDto);
 
             mockMvc.perform(
-                            post("/consumers")
+                            post("/customers")
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(jsonBody)
                     )
@@ -395,18 +395,18 @@ class ConsumerControllerIT extends BaseIntegrationTest {
         @DisplayName("Should return 409 - Conflict when email is duplicated")
         @WithMockUser(roles = "ADMIN")
         void should_ReturnConflict_When_EmailIsDuplicated() throws Exception {
-            Consumer existingConsumer = new Consumer();
-            existingConsumer.setName("Consumer B");
-            existingConsumer.setEmail("consumer@email.com");
-            existingConsumer.setAddress("Rua A, 100");
-            existingConsumer.setPhoneNumber("11000000000");
-            existingConsumer.setActive(true);
-            consumerRepository.saveAndFlush(existingConsumer);
+            Customer existingCustomer = new Customer();
+            existingCustomer.setName("Customer B");
+            existingCustomer.setEmail("customer@email.com");
+            existingCustomer.setAddress("Rua A, 100");
+            existingCustomer.setPhoneNumber("11000000000");
+            existingCustomer.setActive(true);
+            customerRepository.saveAndFlush(existingCustomer);
 
             String jsonBody = objectMapper.writeValueAsString(validDto);
 
             mockMvc.perform(
-                            post("/consumers")
+                            post("/customers")
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(jsonBody)
                     )
@@ -428,7 +428,7 @@ class ConsumerControllerIT extends BaseIntegrationTest {
             String jsonBody = objectMapper.writeValueAsString(validDto);
 
             mockMvc.perform(
-                            post("/consumers")
+                            post("/customers")
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(jsonBody)
                     )
@@ -443,19 +443,19 @@ class ConsumerControllerIT extends BaseIntegrationTest {
                     .andExpect(jsonPath("$.data.phoneNumber", is("11987654321")))
 
                     .andExpect(header().exists("Location"))
-                    .andExpect(header().string("Location", containsString("/consumers/")));
+                    .andExpect(header().string("Location", containsString("/customers/")));
         }
     }
 
     @Nested
-    @DisplayName("PUT /consumers/{id} tests")
-    class UpdateConsumerTests {
+    @DisplayName("PUT /customers/{id} tests")
+    class UpdateCustomerTests {
 
-        private ConsumerRequestDto updateDto;
+        private CustomerRequestDto updateDto;
 
         @BeforeEach
         void setUp() {
-            updateDto = new ConsumerRequestDto();
+            updateDto = new CustomerRequestDto();
             updateDto.setName("Updated");
             updateDto.setEmail("updated@email.com");
             updateDto.setAddress("Updated, 1000");
@@ -468,7 +468,7 @@ class ConsumerControllerIT extends BaseIntegrationTest {
             String jsonBody = objectMapper.writeValueAsString(updateDto);
 
             mockMvc.perform(
-                            put("/consumers/{id}", consumerA.getId())
+                            put("/customers/{id}", customerA.getId())
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(jsonBody)
                     )
@@ -483,15 +483,15 @@ class ConsumerControllerIT extends BaseIntegrationTest {
         }
 
         @Test
-        @DisplayName("Should return 403 - Forbidden when consumer is not owner")
+        @DisplayName("Should return 403 - Forbidden when customer is not owner")
         @WithMockUser(roles = "CUSTOMER")
-        void should_ReturnForbidden_When_ConsumerIsNotOwner() throws Exception {
+        void should_ReturnForbidden_When_CustomerIsNotOwner() throws Exception {
             when(securityService.getCurrentUser()).thenReturn(Optional.of(userB));
 
             String jsonBody = objectMapper.writeValueAsString(updateDto);
 
             mockMvc.perform(
-                            put("/consumers/{id}", consumerA.getId())
+                            put("/customers/{id}", customerA.getId())
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(jsonBody)
                     )
@@ -514,7 +514,7 @@ class ConsumerControllerIT extends BaseIntegrationTest {
             String jsonBody = objectMapper.writeValueAsString(updateDto);
 
             mockMvc.perform(
-                            put("/consumers/{id}", consumerA.getId())
+                            put("/customers/{id}", customerA.getId())
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(jsonBody)
                     )
@@ -530,13 +530,13 @@ class ConsumerControllerIT extends BaseIntegrationTest {
         }
 
         @Test
-        @DisplayName("Should return 404 - Not Found when ADMIN updates non-existent consumer")
+        @DisplayName("Should return 404 - Not Found when ADMIN updates non-existent customer")
         @WithMockUser(roles = "ADMIN")
-        void should_ReturnResourceNotFound_When_AdminUpdatesNonExistentConsumer() throws Exception {
+        void should_ReturnResourceNotFound_When_AdminUpdatesNonExistentCustomer() throws Exception {
             String jsonBody = objectMapper.writeValueAsString(updateDto);
 
             mockMvc.perform(
-                            put("/consumers/{id}", UUID.randomUUID().toString())
+                            put("/customers/{id}", UUID.randomUUID().toString())
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(jsonBody)
                     )
@@ -554,11 +554,11 @@ class ConsumerControllerIT extends BaseIntegrationTest {
         @DisplayName("Should return 409 - Conflict when ADMIN updates email to a duplicated one")
         @WithMockUser(roles = "ADMIN")
         void should_ReturnConflict_When_AdminUpdatesToDuplicatedEmail() throws Exception {
-            updateDto.setEmail(consumerB.getEmail());
+            updateDto.setEmail(customerB.getEmail());
             String jsonBody = objectMapper.writeValueAsString(updateDto);
 
             mockMvc.perform(
-                            put("/consumers/{id}", consumerA.getId())
+                            put("/customers/{id}", customerA.getId())
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(jsonBody)
                     )
@@ -582,7 +582,7 @@ class ConsumerControllerIT extends BaseIntegrationTest {
             String jsonBody = objectMapper.writeValueAsString(updateDto);
 
             mockMvc.perform(
-                            put("/consumers/{id}", consumerA.getId())
+                            put("/customers/{id}", customerA.getId())
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(jsonBody)
                     )
@@ -591,19 +591,19 @@ class ConsumerControllerIT extends BaseIntegrationTest {
                     .andExpect(jsonPath("$.success", is(true)))
                     .andExpect(jsonPath("$.message", is("Dados atualizados com sucesso")))
 
-                    .andExpect(jsonPath("$.data.id", is(consumerA.getId().toString())))
+                    .andExpect(jsonPath("$.data.id", is(customerA.getId().toString())))
                     .andExpect(jsonPath("$.data.name", is(updateDto.getName())))
                     .andExpect(jsonPath("$.data.email", is(updateDto.getEmail())));
         }
 
         @Test
-        @DisplayName("Should return 200 OK when ADMIN updates any consumer data")
+        @DisplayName("Should return 200 OK when ADMIN updates any customer data")
         @WithMockUser(roles = "ADMIN")
         void should_Return200_When_AdminUpdatesAnyData() throws Exception {
             String jsonBody = objectMapper.writeValueAsString(updateDto);
 
             mockMvc.perform(
-                            put("/consumers/{id}", consumerA.getId())
+                            put("/customers/{id}", customerA.getId())
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(jsonBody)
                     )
@@ -611,21 +611,21 @@ class ConsumerControllerIT extends BaseIntegrationTest {
 
                     .andExpect(jsonPath("$.success", is(true)))
 
-                    .andExpect(jsonPath("$.data.id", is(consumerA.getId().toString())))
+                    .andExpect(jsonPath("$.data.id", is(customerA.getId().toString())))
                     .andExpect(jsonPath("$.data.name", is(updateDto.getName())))
                     .andExpect(jsonPath("$.data.email", is(updateDto.getEmail())));
         }
     }
 
     @Nested
-    @DisplayName("DELETE /consumers/{id} tests")
-    class DeleteConsumerTests {
+    @DisplayName("DELETE /customers/{id} tests")
+    class DeleteCustomerTests {
 
         @Test
         @DisplayName("Should return 401 - Unauthorized when not authenticated")
         void should_ReturnUnauthorized_When_NotAuthenticated() throws Exception {
 
-            mockMvc.perform(delete("/consumers/{id}", consumerA.getId()))
+            mockMvc.perform(delete("/customers/{id}", customerA.getId()))
                     .andExpect(status().isUnauthorized())
 
                     .andExpect(jsonPath("$.success", is(false)))
@@ -637,12 +637,12 @@ class ConsumerControllerIT extends BaseIntegrationTest {
         }
 
         @Test
-        @DisplayName("Should return 403 - Forbidden when consumer tries to delete another consumer")
+        @DisplayName("Should return 403 - Forbidden when customer tries to delete another customer")
         @WithMockUser(roles = "CUSTOMER")
-        void should_ReturnForbidden_When_ConsumerDeletesAnotherConsumer() throws Exception {
+        void should_ReturnForbidden_When_CustomerDeletesAnotherCustomer() throws Exception {
             when(securityService.getCurrentUser()).thenReturn(Optional.of(userB));
 
-            mockMvc.perform(delete("/consumers/{id}", consumerA.getId()))
+            mockMvc.perform(delete("/customers/{id}", customerA.getId()))
                     .andExpect(status().isForbidden())
 
                     .andExpect(jsonPath("$.success", is(false)))
@@ -654,10 +654,10 @@ class ConsumerControllerIT extends BaseIntegrationTest {
         }
 
         @Test
-        @DisplayName("Should return 404 - Not Found when ADMIN deletes non-existent consumer")
+        @DisplayName("Should return 404 - Not Found when ADMIN deletes non-existent customer")
         @WithMockUser(roles = "ADMIN")
-        void should_ReturnResourceNotFound_When_AdminDeletesNonExistentConsumer() throws Exception {
-            mockMvc.perform(delete("/consumers/{id}", UUID.randomUUID().toString()))
+        void should_ReturnResourceNotFound_When_AdminDeletesNonExistentCustomer() throws Exception {
+            mockMvc.perform(delete("/customers/{id}", UUID.randomUUID().toString()))
                     .andExpect(status().isNotFound())
 
                     .andExpect(jsonPath("$.success", is(false)))
@@ -669,41 +669,41 @@ class ConsumerControllerIT extends BaseIntegrationTest {
         }
 
         @Test
-        @DisplayName("Should return 204 - No Content when consumer deletes their own data")
+        @DisplayName("Should return 204 - No Content when customer deletes their own data")
         @WithMockUser(roles = "CUSTOMER")
-        void should_ReturnNoContent_When_ConsumerDeletesOwnData() throws Exception {
+        void should_ReturnNoContent_When_CustomerDeletesOwnData() throws Exception {
             when(securityService.getCurrentUser()).thenReturn(Optional.of(userA));
 
-            mockMvc.perform(delete("/consumers/{id}", consumerA.getId()))
+            mockMvc.perform(delete("/customers/{id}", customerA.getId()))
                     .andExpect(status().isNoContent());
 
-            Optional<Consumer> deletedConsumer = consumerRepository.findById(consumerA.getId());
-            assertTrue(deletedConsumer.isPresent(), "Consumer should still exist (soft delete)");
-            assertFalse(deletedConsumer.get().getActive(), "Consumer 'active' flag should be false");
+            Optional<Customer> deletedCustomer = customerRepository.findById(customerA.getId());
+            assertTrue(deletedCustomer.isPresent(), "Customer should still exist (soft delete)");
+            assertFalse(deletedCustomer.get().getActive(), "Customer 'active' flag should be false");
         }
 
         @Test
-        @DisplayName("Should return 204 - No Content when ADMIN deletes any consumer")
+        @DisplayName("Should return 204 - No Content when ADMIN deletes any customer")
         @WithMockUser(roles = "ADMIN")
-        void should_ReturnNoContent_When_AdminDeletesAnyConsumer() throws Exception {
-            mockMvc.perform(delete("/consumers/{id}", consumerA.getId()))
+        void should_ReturnNoContent_When_AdminDeletesAnyCustomer() throws Exception {
+            mockMvc.perform(delete("/customers/{id}", customerA.getId()))
                     .andExpect(status().isNoContent());
 
-            Optional<Consumer> deletedConsumer = consumerRepository.findById(consumerA.getId());
-            assertTrue(deletedConsumer.isPresent(), "Consumer should still exist (soft delete)");
-            assertFalse(deletedConsumer.get().getActive(), "Consumer 'active' flag should be false");
+            Optional<Customer> deletedCustomer = customerRepository.findById(customerA.getId());
+            assertTrue(deletedCustomer.isPresent(), "Customer should still exist (soft delete)");
+            assertFalse(deletedCustomer.get().getActive(), "Customer 'active' flag should be false");
         }
     }
 
     @Nested
-    @DisplayName("GET /consumers/email/{email} tests")
-    class GetConsumerByEmailTests {
+    @DisplayName("GET /customers/email/{email} tests")
+    class GetCustomerByEmailTests {
 
         @Test
         @DisplayName("Should return 401 - Unauthorized when not authenticated")
         void should_ReturnUnauthorized_When_NotAuthenticated() throws Exception {
 
-            mockMvc.perform(get("/consumers/email/{email}", consumerA.getEmail()))
+            mockMvc.perform(get("/customers/email/{email}", customerA.getEmail()))
                     .andExpect(status().isUnauthorized())
 
                     .andExpect(jsonPath("$.success", is(false)))
@@ -719,7 +719,7 @@ class ConsumerControllerIT extends BaseIntegrationTest {
         @WithMockUser(roles = "CUSTOMER")
         void should_ReturnForbidden_When_RoleIsCustomer() throws Exception {
 
-            mockMvc.perform(get("/consumers/email/{email}", consumerA.getEmail()))
+            mockMvc.perform(get("/customers/email/{email}", customerA.getEmail()))
                     .andExpect(status().isForbidden())
 
                     .andExpect(jsonPath("$.success", is(false)))
@@ -735,7 +735,7 @@ class ConsumerControllerIT extends BaseIntegrationTest {
         void should_ReturnBadRequest_When_EmailFormatIsInvalid() throws Exception {
             String invalidEmail = "not-an-email.com";
 
-            mockMvc.perform(get("/consumers/email/{email}", invalidEmail))
+            mockMvc.perform(get("/customers/email/{email}", invalidEmail))
                     .andExpect(status().isBadRequest())
 
                     .andExpect(jsonPath("$.success", is(false)))
@@ -752,7 +752,7 @@ class ConsumerControllerIT extends BaseIntegrationTest {
         void should_ReturnResourceNotFound_When_EmailNotFound() throws Exception {
             String nonExistentEmail = "notfound@email.com";
 
-            mockMvc.perform(get("/consumers/email/{email}", nonExistentEmail))
+            mockMvc.perform(get("/customers/email/{email}", nonExistentEmail))
                     .andExpect(status().isNotFound())
 
                     .andExpect(jsonPath("$.success", is(false)))
@@ -764,17 +764,17 @@ class ConsumerControllerIT extends BaseIntegrationTest {
         }
 
         @Test
-        @DisplayName("Should return 200 - OK and Consumer data when ADMIN requests existing email")
+        @DisplayName("Should return 200 - OK and Customer data when ADMIN requests existing email")
         @WithMockUser(roles = "ADMIN")
         void should_ReturnOk_When_AdminRequestsExistingEmail() throws Exception {
-            mockMvc.perform(get("/consumers/email/{email}", consumerA.getEmail()))
+            mockMvc.perform(get("/customers/email/{email}", customerA.getEmail()))
                     .andExpect(status().isOk())
 
                     .andExpect(jsonPath("$.success", is(true)))
 
-                    .andExpect(jsonPath("$.data.id", is(consumerA.getId().toString())))
-                    .andExpect(jsonPath("$.data.name", is(consumerA.getName())))
-                    .andExpect(jsonPath("$.data.email", is(consumerA.getEmail())));
+                    .andExpect(jsonPath("$.data.id", is(customerA.getId().toString())))
+                    .andExpect(jsonPath("$.data.name", is(customerA.getName())))
+                    .andExpect(jsonPath("$.data.email", is(customerA.getEmail())));
         }
     }
 }

@@ -11,7 +11,7 @@ import java.util.List;
 @Mapper(componentModel = "spring", uses = {OrderItemMapper.class})
 public interface OrderMapper {
 
-    @Mapping(target = "consumerName", source = "consumer.name")
+    @Mapping(target = "customerName", source = "customer.name")
     @Mapping(target = "restaurantName", source = "restaurant.name")
     OrderResponseDto toDto(Order order);
 

@@ -1,6 +1,6 @@
 package com.deliverytech.delivery_api.service.impl;
 
-import com.deliverytech.delivery_api.dto.response.ActiveConsumerReportDto;
+import com.deliverytech.delivery_api.dto.response.ActiveCustomerReportDto;
 import com.deliverytech.delivery_api.dto.response.OrderByPeriodReportDto;
 import com.deliverytech.delivery_api.dto.response.SalesByRestaurantReportDto;
 import com.deliverytech.delivery_api.dto.response.TopSellingProductReportDto;
@@ -9,7 +9,7 @@ import com.deliverytech.delivery_api.mapper.ReportMapper;
 import com.deliverytech.delivery_api.model.enums.OrderStatus;
 import com.deliverytech.delivery_api.repository.OrderItemRepository;
 import com.deliverytech.delivery_api.repository.OrderRepository;
-import com.deliverytech.delivery_api.repository.projection.ActiveConsumerProjection;
+import com.deliverytech.delivery_api.repository.projection.ActiveCustomerProjection;
 import com.deliverytech.delivery_api.repository.projection.OrderByPeriodProjection;
 import com.deliverytech.delivery_api.repository.projection.SalesByRestaurantProjection;
 import com.deliverytech.delivery_api.repository.projection.TopSellingProductProjection;
@@ -226,51 +226,51 @@ class ReportServiceImplTest {
     }
 
     @Nested
-    @DisplayName("getActiveConsumers() tests")
-    class GetActiveConsumersTests {
+    @DisplayName("getActiveCustomers() tests")
+    class GetActiveCustomersTests {
 
         @Test
         @DisplayName("Should return DTO list when repository finds projections")
         void should_ReturnDtoList_When_ProjectionsAreFound() {
-            ActiveConsumerProjection mockProjection = mock(ActiveConsumerProjection.class);
-            List<ActiveConsumerProjection> mockProjectionsList = List.of(mockProjection);
+            ActiveCustomerProjection mockProjection = mock(ActiveCustomerProjection.class);
+            List<ActiveCustomerProjection> mockProjectionsList = List.of(mockProjection);
 
-            ActiveConsumerReportDto responseDto = new ActiveConsumerReportDto(
-                    "Test Consumer", "consumer@email.com", 20L
+            ActiveCustomerReportDto responseDto = new ActiveCustomerReportDto(
+                    "Test Customer", "customer@email.com", 20L
             );
-            List<ActiveConsumerReportDto> expectedDtoList = List.of(responseDto);
+            List<ActiveCustomerReportDto> expectedDtoList = List.of(responseDto);
 
-            when(orderRepository.getActiveConsumers()).thenReturn(mockProjectionsList);
-            when(reportMapper.toActiveConsumerDtoList(mockProjectionsList)).thenReturn(expectedDtoList);
+            when(orderRepository.getActiveCustomers()).thenReturn(mockProjectionsList);
+            when(reportMapper.toActiveCustomerDtoList(mockProjectionsList)).thenReturn(expectedDtoList);
 
-            List<ActiveConsumerReportDto> actualDtoList = reportServiceImpl.getActiveConsumers();
+            List<ActiveCustomerReportDto> actualDtoList = reportServiceImpl.getActiveCustomers();
 
             assertNotNull(actualDtoList);
             assertEquals(1, actualDtoList.size());
             assertEquals(expectedDtoList, actualDtoList);
             assertEquals(20L, actualDtoList.getFirst().totalOrders());
 
-            verify(orderRepository).getActiveConsumers();
-            verify(reportMapper).toActiveConsumerDtoList(mockProjectionsList);
+            verify(orderRepository).getActiveCustomers();
+            verify(reportMapper).toActiveCustomerDtoList(mockProjectionsList);
         }
 
         @Test
         @DisplayName("Should return empty list when repository finds no projections")
         void should_ReturnEmptyList_When_NoProjectionsAreFound() {
-            List<ActiveConsumerProjection> mockProjectionsList = Collections.emptyList();
-            List<ActiveConsumerReportDto> expectedDtoList = Collections.emptyList();
+            List<ActiveCustomerProjection> mockProjectionsList = Collections.emptyList();
+            List<ActiveCustomerReportDto> expectedDtoList = Collections.emptyList();
 
-            when(orderRepository.getActiveConsumers()).thenReturn(mockProjectionsList);
-            when(reportMapper.toActiveConsumerDtoList(mockProjectionsList)).thenReturn(expectedDtoList);
+            when(orderRepository.getActiveCustomers()).thenReturn(mockProjectionsList);
+            when(reportMapper.toActiveCustomerDtoList(mockProjectionsList)).thenReturn(expectedDtoList);
 
-            List<ActiveConsumerReportDto> actualDtoList = reportServiceImpl.getActiveConsumers();
+            List<ActiveCustomerReportDto> actualDtoList = reportServiceImpl.getActiveCustomers();
 
 
             assertNotNull(actualDtoList);
             assertTrue(actualDtoList.isEmpty());
 
-            verify(orderRepository).getActiveConsumers();
-            verify(reportMapper).toActiveConsumerDtoList(mockProjectionsList);
+            verify(orderRepository).getActiveCustomers();
+            verify(reportMapper).toActiveCustomerDtoList(mockProjectionsList);
         }
     }
 }

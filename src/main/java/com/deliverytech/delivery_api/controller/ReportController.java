@@ -82,15 +82,15 @@ public class ReportController {
                     content = @Content(
                             mediaType = "application/json",
                             array = @ArraySchema(
-                                    schema = @Schema(implementation = ActiveConsumerReportDto.class)
+                                    schema = @Schema(implementation = ActiveCustomerReportDto.class)
                             )
                     )
             )
     })
-    @GetMapping("/active-consumers")
-    public ResponseEntity<List<ActiveConsumerReportDto>> getActiveConsumers() {
-        List<ActiveConsumerReportDto> activeConsumers = reportService.getActiveConsumers();
-        return ResponseEntity.ok(activeConsumers);
+    @GetMapping("/active-customers")
+    public ResponseEntity<List<ActiveCustomerReportDto>> getActiveCustomers() {
+        List<ActiveCustomerReportDto> activeCustomers = reportService.getActiveCustomers();
+        return ResponseEntity.ok(activeCustomers);
     }
 
     @Operation(summary = "Listar pedidos por período e status",

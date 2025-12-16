@@ -19,7 +19,7 @@ import java.util.UUID;
 public class OrderRequestDto {
     @Schema(description = "ID do cliente", example = "493897d6-f2f7-42a5-8847-a6335b6604f9")
     @NotNull(message = "O ID do cliente é obrigatório")
-    private UUID consumerId;
+    private UUID customerId;
 
     @Schema(description = "ID do restaurante", example = "493897d6-f2f7-42a5-8847-a6335b6604f9")
     @NotNull(message = "O ID do restaurante é obrigatório")

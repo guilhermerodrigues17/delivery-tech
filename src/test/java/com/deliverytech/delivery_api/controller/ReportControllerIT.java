@@ -30,7 +30,7 @@ class ReportControllerIT extends BaseIntegrationTest {
     private UserRepository userRepository;
 
     @Autowired
-    private ConsumerRepository consumerRepository;
+    private CustomerRepository customerRepository;
 
     @Autowired
     private RestaurantRepository restaurantRepository;
@@ -85,22 +85,22 @@ class ReportControllerIT extends BaseIntegrationTest {
             restaurantB.setActive(true);
             restaurantB = restaurantRepository.saveAndFlush(restaurantB);
 
-            Consumer consumer = new Consumer();
-            consumer.setName("Consumer");
-            consumer.setEmail("consumer@email.com");
-            consumer.setAddress("Addr 3");
-            consumer.setPhoneNumber("33333");
-            consumer.setActive(true);
-            consumer = consumerRepository.saveAndFlush(consumer);
+            Customer customer = new Customer();
+            customer.setName("Customer");
+            customer.setEmail("customer@email.com");
+            customer.setAddress("Addr 3");
+            customer.setPhoneNumber("33333");
+            customer.setActive(true);
+            customer = customerRepository.saveAndFlush(customer);
 
             Order order1 = new Order(null, null, null, "Addr 3", new BigDecimal("100.00"),
-                    BigDecimal.ONE, new BigDecimal("101.00"), OrderStatus.DELIVERED, consumer, restaurantA, null);
+                    BigDecimal.ONE, new BigDecimal("101.00"), OrderStatus.DELIVERED, customer, restaurantA, null);
             Order order2 = new Order(null, null, null, "Addr 3", new BigDecimal("50.00"),
-                    BigDecimal.ONE, new BigDecimal("51.00"), OrderStatus.DELIVERED, consumer, restaurantA, null);
+                    BigDecimal.ONE, new BigDecimal("51.00"), OrderStatus.DELIVERED, customer, restaurantA, null);
             Order order3 = new Order(null, null, null, "Addr 3", new BigDecimal("200.00"),
-                    BigDecimal.ONE, new BigDecimal("201.00"), OrderStatus.DELIVERED, consumer, restaurantB, null);
+                    BigDecimal.ONE, new BigDecimal("201.00"), OrderStatus.DELIVERED, customer, restaurantB, null);
             Order order4 = new Order(null, null, null, "Addr 3", new BigDecimal("30.00"),
-                    BigDecimal.ONE, new BigDecimal("31.00"), OrderStatus.PENDING, consumer, restaurantA, null);
+                    BigDecimal.ONE, new BigDecimal("31.00"), OrderStatus.PENDING, customer, restaurantA, null);
 
             orderRepository.saveAllAndFlush(List.of(order1, order2, order3, order4));
         }
@@ -213,13 +213,13 @@ class ReportControllerIT extends BaseIntegrationTest {
             restaurant.setActive(true);
             restaurant = restaurantRepository.saveAndFlush(restaurant);
 
-            Consumer consumer = new Consumer();
-            consumer.setName("Consumer");
-            consumer.setEmail("consumer@email.com");
-            consumer.setAddress("Addr 3");
-            consumer.setPhoneNumber("33333");
-            consumer.setActive(true);
-            consumer = consumerRepository.saveAndFlush(consumer);
+            Customer customer = new Customer();
+            customer.setName("Customer");
+            customer.setEmail("customer@email.com");
+            customer.setAddress("Addr 3");
+            customer.setPhoneNumber("33333");
+            customer.setActive(true);
+            customer = customerRepository.saveAndFlush(customer);
 
             productA = new Product(null, "Pizza", "Desc A", BigDecimal.TEN, "PIZZA",
                     true, restaurant);
@@ -230,7 +230,7 @@ class ReportControllerIT extends BaseIntegrationTest {
             productRepository.saveAllAndFlush(List.of(productA, productB));
 
             Order order1 = new Order(null, null, null, "Addr", BigDecimal.ZERO,
-                    BigDecimal.ZERO, BigDecimal.ZERO, OrderStatus.DELIVERED, consumer, restaurant, null);
+                    BigDecimal.ZERO, BigDecimal.ZERO, OrderStatus.DELIVERED, customer, restaurant, null);
             order1 = orderRepository.saveAndFlush(order1);
 
             OrderItem item1 = new OrderItem(null, 10, BigDecimal.TEN, BigDecimal.ZERO, order1, productA);
@@ -238,14 +238,14 @@ class ReportControllerIT extends BaseIntegrationTest {
             orderItemRepository.saveAllAndFlush(List.of(item1, item2));
 
             Order order2 = new Order(null, null, null, "Addr", BigDecimal.ZERO,
-                    BigDecimal.ZERO, BigDecimal.ZERO, OrderStatus.DELIVERED, consumer, restaurant, null);
+                    BigDecimal.ZERO, BigDecimal.ZERO, OrderStatus.DELIVERED, customer, restaurant, null);
             order2 = orderRepository.saveAndFlush(order2);
 
             OrderItem item3 = new OrderItem(null, 3, BigDecimal.TEN, BigDecimal.ZERO, order2, productA);
             orderItemRepository.saveAndFlush(item3);
 
             Order order3 = new Order(null, null, null, "Addr", BigDecimal.ZERO,
-                    BigDecimal.ZERO, BigDecimal.ZERO, OrderStatus.PENDING, consumer, restaurant, null);
+                    BigDecimal.ZERO, BigDecimal.ZERO, OrderStatus.PENDING, customer, restaurant, null);
             order3 = orderRepository.saveAndFlush(order3);
 
             OrderItem item4 = new OrderItem(null, 100, BigDecimal.TEN, BigDecimal.ZERO, order3, productA);
@@ -270,14 +270,14 @@ class ReportControllerIT extends BaseIntegrationTest {
     }
 
     @Nested
-    @DisplayName("GET /reports/active-consumers security and empty tests")
-    class GetActiveConsumersSecurityTests {
+    @DisplayName("GET /reports/active-customers security and empty tests")
+    class GetActiveCustomersSecurityTests {
 
         @Test
         @DisplayName("Should return 401 - Unauthorized when not authenticated")
         void should_ReturnUnauthorized_When_NotAuthenticated() throws Exception {
 
-            mockMvc.perform(get("/reports/active-consumers"))
+            mockMvc.perform(get("/reports/active-customers"))
                     .andExpect(status().isUnauthorized())
 
                     .andExpect(jsonPath("$.success", is(false)))
@@ -292,7 +292,7 @@ class ReportControllerIT extends BaseIntegrationTest {
         @WithMockUser(roles = "CUSTOMER")
         void should_ReturnForbidden_When_RoleIsCustomer() throws Exception {
 
-            mockMvc.perform(get("/reports/active-consumers"))
+            mockMvc.perform(get("/reports/active-customers"))
                     .andExpect(status().isForbidden())
 
                     .andExpect(jsonPath("$.success", is(false)))
@@ -307,18 +307,18 @@ class ReportControllerIT extends BaseIntegrationTest {
         @WithMockUser(roles = "ADMIN")
         void should_ReturnOk_WithEmptyList_When_NoDeliveredOrders() throws Exception {
 
-            mockMvc.perform(get("/reports/active-consumers"))
+            mockMvc.perform(get("/reports/active-customers"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$", hasSize(0)));
         }
     }
 
     @Nested
-    @DisplayName("GET /reports/active-consumers with data tests")
-    class GetActiveConsumersDataTests {
+    @DisplayName("GET /reports/active-customers with data tests")
+    class GetActiveCustomersDataTests {
 
-        private Consumer consumerA;
-        private Consumer consumerB;
+        private Customer customerA;
+        private Customer customerB;
 
         @BeforeEach
         void setUp() {
@@ -339,50 +339,50 @@ class ReportControllerIT extends BaseIntegrationTest {
             restaurant.setActive(true);
             restaurant = restaurantRepository.saveAndFlush(restaurant);
 
-            consumerA = new Consumer(null, "Mais Ativo", "ativo@email.com", "111",
+            customerA = new Customer(null, "Mais Ativo", "ativo@email.com", "111",
                     "Addr A", true, null);
 
-            consumerB = new Consumer(null, "Menos Ativo", "menosativo@email.com", "222",
+            customerB = new Customer(null, "Menos Ativo", "menosativo@email.com", "222",
                     "Addr B", true, null);
 
-            Consumer consumerC = new Consumer(null, "Inativo", "inativo@email.com", "333",
+            Customer customerC = new Customer(null, "Inativo", "inativo@email.com", "333",
                     "Addr C", true, null);
 
-            consumerRepository.saveAllAndFlush(List.of(consumerA, consumerB, consumerC));
+            customerRepository.saveAllAndFlush(List.of(customerA, customerB, customerC));
 
             Order orderA1 = new Order(null, null, null, "Addr", BigDecimal.TEN,
-                    BigDecimal.ONE, BigDecimal.TEN, OrderStatus.DELIVERED, consumerA, restaurant, null);
+                    BigDecimal.ONE, BigDecimal.TEN, OrderStatus.DELIVERED, customerA, restaurant, null);
 
             Order orderA2 = new Order(null, null, null, "Addr", BigDecimal.TEN,
-                    BigDecimal.ONE, BigDecimal.TEN, OrderStatus.DELIVERED, consumerA, restaurant, null);
+                    BigDecimal.ONE, BigDecimal.TEN, OrderStatus.DELIVERED, customerA, restaurant, null);
 
             Order orderA3 = new Order(null, null, null, "Addr", BigDecimal.TEN,
-                    BigDecimal.ONE, BigDecimal.TEN, OrderStatus.DELIVERED, consumerA, restaurant, null);
+                    BigDecimal.ONE, BigDecimal.TEN, OrderStatus.DELIVERED, customerA, restaurant, null);
 
             Order orderA4 = new Order(null, null, null, "Addr", BigDecimal.TEN,
-                    BigDecimal.ONE, BigDecimal.TEN, OrderStatus.PENDING, consumerA, restaurant, null);
+                    BigDecimal.ONE, BigDecimal.TEN, OrderStatus.PENDING, customerA, restaurant, null);
 
             Order orderB1 = new Order(null, null, null, "Addr", BigDecimal.TEN,
-                    BigDecimal.ONE, BigDecimal.TEN, OrderStatus.DELIVERED, consumerB, restaurant, null);
+                    BigDecimal.ONE, BigDecimal.TEN, OrderStatus.DELIVERED, customerB, restaurant, null);
 
             orderRepository.saveAllAndFlush(List.of(orderA1, orderA2, orderA3, orderA4, orderB1));
         }
 
         @Test
-        @DisplayName("Should return 200 - OK and aggregated list of active consumers, sorted by total orders")
+        @DisplayName("Should return 200 - OK and aggregated list of active customers, sorted by total orders")
         @WithMockUser(roles = "ADMIN")
         void should_ReturnOk_WithAggregatedList_When_AdminAuthenticated() throws Exception {
 
-            mockMvc.perform(get("/reports/active-consumers"))
+            mockMvc.perform(get("/reports/active-customers"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$", hasSize(2)))
 
-                    .andExpect(jsonPath("$[0].consumerName", is(consumerA.getName())))
-                    .andExpect(jsonPath("$[0].consumerEmail", is(consumerA.getEmail())))
+                    .andExpect(jsonPath("$[0].customerName", is(customerA.getName())))
+                    .andExpect(jsonPath("$[0].customerEmail", is(customerA.getEmail())))
                     .andExpect(jsonPath("$[0].totalOrders", is(3)))
 
-                    .andExpect(jsonPath("$[1].consumerName", is(consumerB.getName())))
-                    .andExpect(jsonPath("$[1].consumerEmail", is(consumerB.getEmail())))
+                    .andExpect(jsonPath("$[1].customerName", is(customerB.getName())))
+                    .andExpect(jsonPath("$[1].customerEmail", is(customerB.getEmail())))
                     .andExpect(jsonPath("$[1].totalOrders", is(1)));
         }
     }
@@ -498,15 +498,15 @@ class ReportControllerIT extends BaseIntegrationTest {
                     BigDecimal.ZERO, true, null, null, null);
             restaurant = restaurantRepository.saveAndFlush(restaurant);
 
-            Consumer consumer = new Consumer(null, "Cons", "cons@email.com", "123",
+            Customer customer = new Customer(null, "Cons", "cons@email.com", "123",
                     "Addr", true, null);
-            consumer = consumerRepository.saveAndFlush(consumer);
+            customer = customerRepository.saveAndFlush(customer);
 
             Order order1 = new Order(null, null, null, "Addr", new BigDecimal("100"),
-                    BigDecimal.ZERO, new BigDecimal("100"), OrderStatus.DELIVERED, consumer, restaurant, null);
+                    BigDecimal.ZERO, new BigDecimal("100"), OrderStatus.DELIVERED, customer, restaurant, null);
 
             Order order2 = new Order(null, null, null, "Addr", new BigDecimal("50"),
-                    BigDecimal.ZERO, new BigDecimal("50"), OrderStatus.PENDING, consumer, restaurant, null);
+                    BigDecimal.ZERO, new BigDecimal("50"), OrderStatus.PENDING, customer, restaurant, null);
 
             orderRepository.saveAllAndFlush(List.of(order1, order2));
         }

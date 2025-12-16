@@ -41,7 +41,7 @@ Este projeto foi construído com uma stack moderna de Java e DevOps:
 
 ## ✨ Features
 
-- **CRUD** completo de Clientes (``Consumer``);
+- **CRUD** completo de Clientes (``Customer``);
 - **CRUD** completo de Restaurantes (``Restaurant``);
 - **CRUD** completo de Produtos (``Product``);
 - Sistema de criação e atualização de status de Pedidos (``Order``);
@@ -64,15 +64,15 @@ Este projeto foi construído com uma stack moderna de Java e DevOps:
 - ``GET /info`` - Informações da aplicação
 - ``GET /h2-console`` - Console do banco H2
 
-### Consumers (Clientes)
+### Customers (Clientes)
 
-- ``POST /consumers`` - Cria um novo cliente;
-- ``GET /consumers/{id}`` - Busca um cliente pelo ID;
-- ``GET /consumers/email/{email}`` - Busca um cliente pelo email;
-- ``GET /consumers`` - Lista todos os clientes ativos;
-- ``GET /consumers/{id}/orders`` - Lista os pedidos de um cliente específico;
-- ``PUT /consumers/{id}`` - Atualiza os dados de um cliente;
-- ``DELETE /consumers/{id}`` - Desativa um cliente (soft delete).
+- ``POST /customers`` - Cria um novo cliente;
+- ``GET /customers/{id}`` - Busca um cliente pelo ID;
+- ``GET /customers/email/{email}`` - Busca um cliente pelo email;
+- ``GET /customers`` - Lista todos os clientes ativos;
+- ``GET /customers/{id}/orders`` - Lista os pedidos de um cliente específico;
+- ``PUT /customers/{id}`` - Atualiza os dados de um cliente;
+- ``DELETE /customers/{id}`` - Desativa um cliente (soft delete).
 
 ### Restaurants (Restaurantes)
 
@@ -108,7 +108,7 @@ Este projeto foi construído com uma stack moderna de Java e DevOps:
 
 - ``GET /reports/sales-by-restaurant`` - Lista valor total em vendas por restaurante;
 - ``GET /reports/top-selling-products`` - Lista produtos mais vendidos por restaurante;
-- ``GET /reports/active-consumers`` - Lista clientes com mais pedidos;
+- ``GET /reports/active-customers`` - Lista clientes com mais pedidos;
 - ``GET /reports/orders-by-period`` - Listar pedidos por período e status.
 
 ---

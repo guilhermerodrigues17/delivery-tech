@@ -16,7 +16,7 @@ import com.deliverytech.delivery_api.model.enums.OrderStatus;
 import com.deliverytech.delivery_api.repository.OrderRepository;
 import com.deliverytech.delivery_api.repository.specification.OrderSpecification;
 import com.deliverytech.delivery_api.security.SecurityService;
-import com.deliverytech.delivery_api.service.ConsumerService;
+import com.deliverytech.delivery_api.service.CustomerService;
 import com.deliverytech.delivery_api.service.OrderService;
 import com.deliverytech.delivery_api.service.ProductService;
 import com.deliverytech.delivery_api.service.RestaurantService;
@@ -43,7 +43,7 @@ import java.util.UUID;
 public class OrderServiceImpl implements OrderService {
 
     private final OrderRepository orderRepository;
-    private final ConsumerService consumerService;
+    private final CustomerService customerService;
     private final RestaurantService restaurantService;
     private final ProductService productService;
     private final OrderMapper orderMapper;
@@ -56,13 +56,13 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     @Timed("delivery_api.orders.creation.timer")
     public OrderResponseDto createOrder(OrderRequestDto dto) {
-        Consumer consumer = consumerService.findById(dto.getConsumerId());
+        Customer customer = customerService.findById(dto.getCustomerId());
         Restaurant restaurant = restaurantService.findById(dto.getRestaurantId());
 
         Order order = new Order();
-        order.setConsumer(consumer);
+        order.setCustomer(customer);
         order.setRestaurant(restaurant);
-        order.setDeliveryAddress(consumer.getAddress());
+        order.setDeliveryAddress(customer.getAddress());
         order.setDeliveryTax(restaurant.getDeliveryTax());
         order.setStatus(OrderStatus.PENDING);
 
@@ -114,10 +114,10 @@ public class OrderServiceImpl implements OrderService {
         return orderMapper.toDto(order);
     }
 
-    @Timed("delivery_api.orders.findByConsumerId.timer")
-    public Page<OrderSummaryResponseDto> findByConsumerId(String consumerId, Pageable pageable) {
-        Consumer consumer = consumerService.findById(UUID.fromString(consumerId));
-        Page<Order> orderPages = orderRepository.findByConsumerId(consumer.getId(), pageable);
+    @Timed("delivery_api.orders.findByCustomerId.timer")
+    public Page<OrderSummaryResponseDto> findByCustomerId(String customerId, Pageable pageable) {
+        Customer customer = customerService.findById(UUID.fromString(customerId));
+        Page<Order> orderPages = orderRepository.findByCustomerId(customer.getId(), pageable);
         return orderPages.map(orderMapper::toSummaryDto);
     }
 
@@ -205,12 +205,12 @@ public class OrderServiceImpl implements OrderService {
         eventPublisher.publishEvent(new OrderCancelEvent(this, order, currentUser));
     }
 
-    public boolean isOwnerConsumer(String orderId) {
+    public boolean isOwnerCustomer(String orderId) {
         Optional<String> userEmail = securityService.getCurrentUser().map(User::getEmail);
         if (userEmail.isEmpty()) return false;
 
         Order order = findById(orderId);
-        return order.getConsumer().getEmail().equalsIgnoreCase(userEmail.get());
+        return order.getCustomer().getEmail().equalsIgnoreCase(userEmail.get());
     }
 
     public boolean isOwnerRestaurant(String orderId) {
